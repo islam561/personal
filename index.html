@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>إسلام سليماني | مبرمج ويب - أمن سيبراني - متداول محترف</title>
+    <!-- FontAwesome & Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Share+Tech+Mono&family=Tajawal:wght@300;400;500;700;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body class="matrix-green theme-transition">
+    <!-- Matrix Canvas Background -->
+    <canvas id="matrix" class="matrix-effect"></canvas>
+    <!-- CRT Scanlines Overlay -->
+    <div id="crt-overlay" class="crt-scanlines"></div>
+    <!-- Web Audio Synth Status / Notification Banner -->
+    <div class="notification" id="notification">
+        <div class="notif-glow"></div>
+        <i class="fas fa-terminal"></i>
+        <span id="notif-text">تمت تهيئة النظام السيبراني بنجاح.</span>
+    </div>
+    <!-- Quick Status Topbar -->
+    <div class="cyber-topbar">
+        <div class="topbar-item"><span class="label">النظام:</span> <span class="value blinking">نشط (ONLINE)</span>
+        </div>
+        <div class="topbar-item"><span class="label">الحماية:</span> <span class="value secure"><i
+                    class="fas fa-shield-halved"></i> آمن (SECURE)</span></div>
+        <div class="topbar-item"><span class="label">مؤشر التداول:</span> <span class="value trading"><i
+                    class="fas fa-chart-line"></i> صاعد (BULLISH)</span></div>
+        <div class="topbar-item d-none-mobile"><span class="label">الصوت:</span> <span class="value audio-status"
+                id="audio-status-text">غير نشط 🔇</span></div>
+        <div class="topbar-item d-none-mobile"><span class="label">النبض:</span> <span class="value" id="live-fps">60
+                FPS</span></div>
+    </div>
+    <!-- Settings Floating Panel Toggle -->
+    <div class="settings-toggle-btn" id="settingsToggleBtn" title="تخصيص النظام">
+        <i class="fas fa-cog"></i>
+    </div>
+    <!-- Settings Sidebar Panel -->
+    <div class="settings-sidebar" id="settingsSidebar">
+        <button class="close-settings" id="closeSettingsBtn"><i class="fas fa-times"></i></button>
+        <h3><i class="fas fa-sliders-h"></i> إعدادات النظام</h3>
+
+        <div class="settings-section">
+            <label>السمة اللونية للنيون</label>
+            <div class="theme-grid">
+                <button class="theme-btn active" data-theme="matrix-green" title="الماتريكس الأخضر">
+                    <span class="color-dot green"></span> أخضر
+                </button>
+                <button class="theme-btn" data-theme="synth-purple" title="السايبر الأرجواني">
+                    <span class="color-dot purple"></span> أرجواني
+                </button>
+                <button class="theme-btn" data-theme="hack-red" title="خطر الاختراق">
+                    <span class="color-dot red"></span> أحمر
+                </button>
+                <button class="theme-btn" data-theme="neon-blue" title="المستقبل الأزرق">
+                    <span class="color-dot blue"></span> أزرق
+                </button>
+            </div>
+        </div>
+        <div class="settings-section">
+            <label>المؤثرات الصوتية (Web Audio)</label>
+            <button class="toggle-control-btn" id="audioToggleBtn">
+                <i class="fas fa-volume-mute"></i> تفعيل الأصوات
+            </button>
+        </div>
+        <div class="settings-section">
+            <label>تأثير شاشة CRT والمسح</label>
+            <button class="toggle-control-btn active" id="crtToggleBtn">
+                <i class="fas fa-tv"></i> إيقاف تأثير CRT
+            </button>
+        </div>
+        <div class="settings-section">
+            <label>رموز مطر الماتريكس</label>
+            <select class="settings-select" id="matrixGlyphSelect">
+                <option value="matrix">رموز ماتريكس اليابانية</option>
+                <option value="binary">أرقام ثنائية (01)</option>
+                <option value="hex">رموز الهاكرز (Hex)</option>
+            </select>
+        </div>
+        <div class="settings-section">
+            <label>سرعة مطر الماتريكس</label>
+            <div class="range-container">
+                <input type="range" id="matrixSpeedRange" min="5" max="60" value="25" />
+                <span id="matrixSpeedVal">25ms</span>
+            </div>
+        </div>
+    </div>
+    <!-- Article Expandable Full-Screen Modal -->
+    <div class="article-expanded" id="articleModal">
+        <div class="article-expanded-inner">
+            <button class="close-article" onclick="closeArticle()"><i class="fas fa-times"></i></button>
+            <div id="articleModalContent"></div>
+        </div>
+    </div>
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Back to top button -->
+        <div class="back-to-top" id="backToTopBtn"><i class="fas fa-arrow-up"></i></div>
+        <!-- HEADER Section -->
+        <header class="animate__animated animate__fadeInDown">
+            <div class="header-grid">
+                <!-- Cyber Avatar Container -->
+                <div class="avatar-col">
+                    <div class="anime-corner" onclick="cycleAnimeChar()" title="انقر لتغيير الشخصية المفضلة!">
+                        <img id="headerAnimeImg"
+                            src="https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=400&q=80"
+                            alt="إيتاشي أوتشيها" />
+                        <div class="anime-corner-overlay">
+                            <span class="anime-corner-label" id="headerAnimeLabel">إيتاشي أوتشيها</span>
+                        </div>
+                    </div>
+                    <div class="glitch-hint">انقر على الأفاتار لتغيير الشخصية ☝️</div>
+                </div>
+                <!-- Title & Bio Info -->
+                <div class="title-col">
+                    <h1 class="glitch-text" data-text="إسلام سليماني">إسلام سليماني</h1>
+                    <p class="tagline">مهندس برمجيات ويب | أخصائي أمن سيبراني | متداول أسواق مالية</p>
+
+                    <div class="typing-container">
+                        <div class="terminal-header">
+                            <span class="control red"></span>
+                            <span class="control yellow"></span>
+                            <span class="control green"></span>
+                            <span class="terminal-title">slimani@cyber-shell:~</span>
+                        </div>
+                        <div class="typing-effect" id="typingEl"></div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <!-- NAVIGATION Navigation -->
+        <nav class="animate__animated animate__fadeIn animate__delay-1s">
+            <a href="#about"><i class="fas fa-user-ninja"></i> عنّي</a>
+            <a href="#skills"><i class="fas fa-code"></i> المهارات</a>
+            <a href="#articles"><i class="fas fa-newspaper"></i> مقالاتي</a>
+            <a href="#projects"><i class="fas fa-laptop-code"></i> مشاريعي</a>
+            <a href="#cyber-security"><i class="fas fa-shield-alt"></i> الأمن السيبراني</a>
+            <a href="#trading"><i class="fas fa-chart-line"></i> التداول التفاعلي</a>
+            <a href="#anime"><i class="fas fa-dragon"></i> عالم الأنمي</a>
+            <a href="#contact"><i class="fas fa-envelope"></i> اتصل بي</a>
+        </nav>
+        <!-- ABOUT SECTION -->
+        <section id="about">
+            <h2 class="section-title"><i class="fas fa-terminal"></i> من أنا؟ (Identity Shell)</h2>
+            <div class="about-grid">
+                <div class="about-text-col">
+                    <div class="cyber-card highlight">
+                        <p>
+                            أنا <span class="text-primary font-weight-bold">إسلام سليماني</span>، مطور ويب متكامل، مهتم
+                            بالأمن السيبراني، التداول الخوارزمي، والألعاب الرقمية. أجمع بين هندسة البرمجيات الاحترافية
+                            وفهم الأنظمة الأمنية المعقدة وبناء واجهات المستخدم الرائعة.
+                        </p>
+                        <p>
+                            بدأت رحلتي التقنية ببرمجة الواجهات والأنظمة، وسرعان ما جذبني عالم **الأمن السيبراني واختبار
+                            الاختراق**، حيث أسعى لتطوير تطبيقات آمنة من البداية. أعمل على محاكاة الثغرات وتطوير أدوات
+                            الحماية بلغة بايثون وجافا سكريبت.
+                        </p>
+                        <p>
+                            في عالم الأسواق المالية، أمارس **التداول الفني والخوارزمي**، حيث قمت ببرمجة مؤشرات ومحاكيات
+                            تداول حية لتحليل الأنماط والشموع اليابانية بالذكاء الاصطناعي.
+                        </p>
+                        <p>
+                            تلهمني العزيمة والإبداع المستمر لدى شخصيات الأنمي الأسطورية مثل **مادارا أوتشيها، إيتاشي،
+                            وروكس دي زيبيك**، وأرى في رحلتهم دروساً في تخطي المستحيل والمثابرة التقنية.
+                        </p>
+                    </div>
+
+                    <div class="btn-group">
+                        <a href="#contact" class="cyber-btn primary"><i class="fas fa-paper-plane"></i> افتح قناة
+                            اتصال</a>
+                        <a href="#projects" class="cyber-btn secondary"><i class="fas fa-code-branch"></i> تصفح مستودع
+                            الأكواد</a>
+                    </div>
+                </div>
+                <div class="about-image-col">
+                    <div class="image-neon-wrapper">
+                        <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=600&q=80"
+                            alt="Islam Slimani Cyber" class="glowing-image" />
+                        <div class="overlay-badge">LEVEL 99 DEV</div>
+                    </div>
+                </div>
+            </div>
+            <!-- STATS Counters -->
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span class="stat-number" data-target="6">0</span>
+                    <span class="stat-label">سنوات من البرمجة</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" data-target="32">0</span>
+                    <span class="stat-label">مشاريع مكتملة</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" data-target="9">0</span>
+                    <span class="stat-label">لغات برمجية مطوّعة</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" data-target="1250">0</span>
+                    <span class="stat-label">حلقة أنمي مكتملة</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" data-target="5">0</span>
+                    <span class="stat-label">شهادات أمنية ومالية</span>
+                </div>
+            </div>
+        </section>
+        <!-- SKILLS SECTION -->
+        <section id="skills">
+            <h2 class="section-title"><i class="fas fa-laptop-code"></i> مصفوفة المهارات (Skill Matrix)</h2>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="showTab('tab-tech', this)">البرمجة وهندسة الويب</button>
+                <button class="tab-btn" onclick="showTab('tab-design', this)">التصميم والواجهات (UI/UX)</button>
+                <button class="tab-btn" onclick="showTab('tab-security', this)">الأمن السيبراني واللينكس</button>
+            </div>
+            <!-- TAB Tech -->
+            <div id="tab-tech" class="tab-content active">
+                <div class="skills-grid">
+                    <div class="skill-card">
+                        <h3><i class="fab fa-js-square"></i> جافا سكريبت / تيب سكريبت (React & Node)</h3>
+                        <p>تطوير تطبيقات الويب أحادية الصفحة (SPA) فائقة السرعة، بناء لوحات تحكم تفاعلية مع خوادم خلفية
+                            متينة.</p>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width:92%"></div>
+                        </div>
+                        <div class="skill-percent">92%</div>
+                    </div>
+                    <div class="skill-card">
+                        <h3><i class="fab fa-python"></i> بايثون (Flask, Django, ML)</h3>
+                        <p>بناء أدوات الأتمتة، كتابة سكريبتات فحص الثغرات الأمنية، والتدريب على نماذج الذكاء الاصطناعي
+                            البسيطة.</p>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width:85%"></div>
+                        </div>
+                        <div class="skill-percent">85%</div>
+                    </div>
+                    <div class="skill-card">
+                        <h3><i class="fas fa-database"></i> قواعد البيانات (MongoDB, PostgreSQL)</h3>
+                        <p>تصميم وتطوير هياكل قواعد بيانات متينة، تحسين الاستعلامات وبناء خوارزميات إدارة تخزين البيانات
+                            بأمان.</p>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width:80%"></div>
+                        </div>
+                        <div class="skill-percent">80%</div>
+                    </div>
+                    <div class="skill-card">
+                        <h3><i class="fab fa-html5"></i> هيكلية وتفاعل الويب المتقدم (HTML5/CSS3)</h3>
+                        <p>بناء واجهات متناسقة 100% متجاوبة مع الهواتف الذكية مع تأثيرات نيون وتحركات واقعية بدون مكتبات
+                            ثقيلة.</p>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width:95%"></div>
+                        </div>
+                        <div class="skill-percent">95%</div>
+                    </div>
+                </div>
+            </div>
+            <!-- TAB Design -->
+            <div id="tab-design" class="tab-content">
+                <div class="skills-grid">
+                    <div class="skill-card">
+                        <h3><i class="fas fa-pencil-ruler"></i> تصميم واجهة وتجربة المستخدم (UI/UX)</h3>
+                        <p>تخطيط الرحلات البصرية للمستخدم وتجهيز واجهات تفاعلية مذهلة عبر Figma قبل بدء مرحلة التطوير
+                            البرمجي.</p>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width:88%"></div>
+                        </div>
+                        <div class="skill-percent">88%</div>
+                    </div>
+                    <div class="skill-card">
+                        <h3><i class="fas fa-paint-brush"></i> تصميم الجرافيك والنيون والجماليات</h3>
+                        <p>تصميم شعارات وبنرات السايبربانك، ضبط تباينات الألوان النيونية وتأثيرات التوهج البصرية
+                            الاحترافية.</p>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width:78%"></div>
+                        </div>
+                        <div class="skill-percent">78%</div>
+                    </div>
+                    <div class="skill-card">
+                        <h3><i class="fas fa-mobile-alt"></i> التجاوب الكلي والهندسة المرنة</h3>
+                        <p>جعل الموقع يعمل بسلاسة فائقة ودون أخطاء تخطيطية على أصغر الهواتف الذكية وحتى الشاشات
+                            العملاقة.</p>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width:96%"></div>
+                        </div>
+                        <div class="skill-percent">96%</div>
+                    </div>
+                </div>
+            </div>
+            <!-- TAB Security -->
+            <div id="tab-security" class="tab-content">
+                <div class="skills-grid">
+                    <div class="skill-card">
+                        <h3><i class="fab fa-linux"></i> نظام كالي لينكس وأدوات الاختراق الأخلاقي</h3>
+                        <p>العمل باحترافية على بيئة Linux وتوظيف أدوات مثل Metasploit, Nmap, Wireshark لفحص الثغرات
+                            والشبكات.</p>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width:86%"></div>
+                        </div>
+                        <div class="skill-percent">86%</div>
+                    </div>
+                    <div class="skill-card">
+                        <h3><i class="fas fa-bug"></i> اختبار اختراق تطبيقات الويب (OWASP Top 10)</h3>
+                        <p>فحص وحماية المواقع ضد ثغرات SQL Injection, Cross-Site Scripting (XSS), CSRF وغيرها من الهجمات
+                            الفعالة.</p>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width:84%"></div>
+                        </div>
+                        <div class="skill-percent">84%</div>
+                    </div>
+                    <div class="skill-card">
+                        <h3><i class="fas fa-lock"></i> التشفير وخوارزميات الأمان</h3>
+                        <p>تطبيق خوارزميات التشفير وفك التشفير الحديثة (مثل AES, RSA, bcrypt) لتأمين جلسات المستخدم وحفظ
+                            البيانات.</p>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width:75%"></div>
+                        </div>
+                        <div class="skill-percent">75%</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- ARTICLES BLOG SECTION -->
+        <section id="articles">
+            <h2 class="section-title"><i class="fas fa-newspaper"></i> مقالات تقنية واحترافية (Cyber Blog)</h2>
+            <p class="section-desc">مقالات مفصلة أكتبها دورياً لمشاركة المعرفة والخبرات التقنية والمالية والبرمجية:</p>
+            <!-- Search & Filter Controls -->
+            <div class="blog-controls">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="blogSearchInput" placeholder="ابحث عن مقال بالاسم أو المحتوى..." />
+                </div>
+                <div class="filter-box">
+                    <button class="filter-btn active" data-filter="all">الكل</button>
+                    <button class="filter-btn" data-filter="code">برمجة</button>
+                    <button class="filter-btn" data-filter="cyber">أمن سيبراني</button>
+                    <button class="filter-btn" data-filter="trade">تداول وأسواق</button>
+                    <button class="filter-btn" data-filter="design">تصميم</button>
+                </div>
+            </div>
+            <div class="articles-grid" id="articlesGrid">
+                <!-- Article Cards will be dynamically inserted and controlled via app.js -->
+            </div>
+        </section>
+        <!-- PROJECTS SECTION -->
+        <section id="projects">
+            <h2 class="section-title"><i class="fas fa-project-diagram"></i> مستودع المشاريع (Cyber Repositories)</h2>
+            <p class="section-desc">مشاريع متكاملة قمت بتطويرها بالكامل برمجياً وتصميمياً:</p>
+
+            <div class="projects-grid">
+                <!-- Project 1 -->
+                <div class="project-card">
+                    <div class="project-image">
+                        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=600&q=80"
+                            alt="Security Tool" />
+                        <div class="project-cat">أداة حماية</div>
+                    </div>
+                    <div class="project-info">
+                        <h3>محلل الثغرات الأمنية (Slimani-Scanner)</h3>
+                        <p>أداة فحص واكتشاف ثغرات الويب الشائعة (XSS, SQLi, LFI) بشكل تلقائي وتوليد تقارير حماية مفصلة.
+                        </p>
+                        <div class="tags">
+                            <span class="tag">Python</span><span class="tag">OWASP</span><span class="tag">Scapy</span>
+                        </div>
+                        <div class="project-links">
+                            <a href="#" class="btn-code"><i class="fab fa-github"></i> كود المستودع</a>
+                            <a href="#" class="btn-demo"><i class="fas fa-terminal"></i> محاكاة</a>
+                        </div>
+                    </div>
+                </div>
+                <!-- Project 2 -->
+                <div class="project-card">
+                    <div class="project-image">
+                        <img src="https://images.unsplash.com/photo-1541462608143-67571c6738dd?auto=format&fit=crop&w=600&q=80"
+                            alt="Game Dev" />
+                        <div class="project-cat">تطوير ألعاب</div>
+                    </div>
+                    <div class="project-info">
+                        <h3>SKY WARRIOR ULTIMATE (Cyberpunk Shooter)</h3>
+                        <p>لعبة أركيد كاملة في الفضاء بتصميم سايبربانك ومؤثرات صوتية و6 أسلحة متطورة ومراحل وتحديات
+                            متنوعة.</p>
+                        <div class="tags">
+                            <span class="tag">JS Canvas</span><span class="tag">Web Audio API</span><span
+                                class="tag">GameDev</span>
+                        </div>
+                        <div class="project-links">
+                            <a href="#" class="btn-code"><i class="fab fa-github"></i> كود اللعبة</a>
+                            <a href="../sky-warrior/index.html" target="_blank" class="btn-demo"><i
+                                    class="fas fa-play"></i> العب الآن</a>
+                        </div>
+                    </div>
+                </div>
+                <!-- Project 3 -->
+                <div class="project-card">
+                    <div class="project-image">
+                        <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=600&q=80"
+                            alt="Trading Bot" />
+                        <div class="project-cat">تداول</div>
+                    </div>
+                    <div class="project-info">
+                        <h3>خوارزمية التداول الذكي (Apex-Trader)</h3>
+                        <p>لوحة تداول خوارزمية تمسح الأسواق وتقوم بقراءة تشكيلات الشموع اليابانية وتحدد نقاط الدخول
+                            والخروج أوتوماتيكياً.</p>
+                        <div class="tags">
+                            <span class="tag">React.js</span><span class="tag">Node.js</span><span class="tag">Trading
+                                Engine</span>
+                        </div>
+                        <div class="project-links">
+                            <a href="#" class="btn-code"><i class="fab fa-github"></i> كود المستودع</a>
+                            <a href="#trading" class="btn-demo"><i class="fas fa-chart-line"></i> عرض المحاكي</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- CYBER SECURITY SECTION & TERMINAL -->
+        <section id="cyber-security">
+            <h2 class="section-title"><i class="fas fa-shield-alt"></i> مركز الاختراق والأمن السيبراني (Penetration Lab)
+            </h2>
+            <div class="cyber-lab-grid">
+                <!-- Text and info -->
+                <div class="cyber-info">
+                    <div class="cyber-card">
+                        <h3><i class="fas fa-terminal"></i> مختبر أمن الويب والشبكات</h3>
+                        <p>مهتم بالهندسة العكسية واختبار اختراق المواقع للتأكد من خلوها من الثغرات الأمنية قبل الاستخدام
+                            العام.</p>
+                        <div class="cyber-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>فحص الشبكات الداخلية واللاسلكية واكتشاف الأجهزة المتصلة.</span>
+                        </div>
+                        <div class="cyber-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>مراجعة أكواد المصدر البرمجية وتأمين خوارزميات تخزين الجلسات.</span>
+                        </div>
+                        <div class="cyber-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>تطوير سكريبتات أتمتة اختبارات الاختراق بلغة Python.</span>
+                        </div>
+                    </div>
+
+                    <div class="quote-box">
+                        <div class="quote-glow"></div>
+                        <h3><i class="fas fa-quote-right"></i> مقولة أمنية ملهمة</h3>
+                        <p>"المخترق الحقيقي ليس من يدمر الأنظمة، بل من يفهم خباياها وتفاصيلها ليعيد بناءها بشكل أقوى
+                            وأكثر حماية وأماناً."</p>
+                        <div class="quote-author">كيفن ميتنيك</div>
+                    </div>
+                </div>
+                <!-- Interactive Terminal Emulator -->
+                <div class="cyber-terminal-card">
+                    <div class="terminal-header">
+                        <span class="control red"></span>
+                        <span class="control yellow"></span>
+                        <span class="control green"></span>
+                        <span class="terminal-title"><i class="fas fa-terminal"></i> Slimani Cyber Security Terminal
+                            (v1.8)</span>
+                    </div>
+                    <div class="terminal-body" id="cyberTerminalBody">
+                        <div class="terminal-line">مرحباً بك في طرفية إسلام سليماني الأمنية.</div>
+                        <div class="terminal-line">اكتب <span class="cmd-highlight">help</span> لعرض قائمة الأوامر
+                            الأمنية المتاحة حالياً لبدء الاختراق أو الفحص التجريبي.</div>
+                        <div class="terminal-history" id="terminalHistory"></div>
+                        <div class="terminal-input-row">
+                            <span class="terminal-prompt">root@slimani-sec:~#</span>
+                            <input type="text" id="terminalInput" autofocus autocomplete="off"
+                                placeholder="اكتب أمراً هنا..." />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- TRADING INTERACTIVE SECTION -->
+        <section id="trading">
+            <h2 class="section-title"><i class="fas fa-chart-line"></i> لوحة التداول التفاعلية (Trading Deck)</h2>
+            <p class="section-desc">محاكاة حية لتحركات أسعار السوق وتداول العملة المشفرة الخاصة بالموقع `$SLIMANI`:</p>
+            <div class="trading-deck-grid">
+                <!-- Live Chart Panel -->
+                <div class="trading-chart-card">
+                    <div class="card-header-trading">
+                        <div class="trading-token-info">
+                            <img src="https://images.unsplash.com/photo-1621761191319-c6fb62004040?auto=format&fit=crop&w=50&q=80"
+                                alt="Token" class="token-logo" />
+                            <div>
+                                <span class="token-name">عملة إسلام سليماني ($SLIMANI)</span>
+                                <span class="token-ticker">الزوج: SLIMANI / USD</span>
+                            </div>
+                        </div>
+                        <div class="trading-price-box">
+                            <div class="live-price" id="chartLivePrice">$150.25</div>
+                            <div class="price-change-pct up" id="chartPriceChange">+2.45%</div>
+                        </div>
+                    </div>
+                    <!-- Candlestick Canvas -->
+                    <div class="canvas-chart-container">
+                        <canvas id="candleChartCanvas"></canvas>
+                    </div>
+                    <!-- Interactive order book mini-widget -->
+                    <div class="candle-actions-stats">
+                        <div><span class="label">أعلى سعر اليوم:</span> <span class="value"
+                                id="statTodayHigh">$165.40</span></div>
+                        <div><span class="label">أدنى سعر اليوم:</span> <span class="value"
+                                id="statTodayLow">$142.10</span></div>
+                        <div><span class="label">حجم التداول اليومي:</span> <span class="value"
+                                id="statTodayVolume">82,450K</span></div>
+                    </div>
+                </div>
+                <!-- Interactive Paper Trading Game Panel -->
+                <div class="trading-game-card">
+                    <h3><i class="fas fa-gamepad"></i> لعبة محاكاة تداول العملة (Paper Trading)</h3>
+                    <p style="font-size: 0.9rem; color: var(--light-dim); margin-bottom: 15px;">اختبر مهاراتك التداولية
+                        الآن! اشترِ في القاع وبع في القمة عملة `$SLIMANI` لتزيد ثروتك الافتراضية!</p>
+
+                    <div class="wallet-stats">
+                        <div class="wallet-item">
+                            <span class="w-label">الرصيد النقدي:</span>
+                            <span class="w-value cash" id="walletCash">$10,000.00</span>
+                        </div>
+                        <div class="wallet-item">
+                            <span class="w-label">كمية العملات المملوكة:</span>
+                            <span class="w-value tokens" id="walletTokens">0.00 SLIMANI</span>
+                        </div>
+                        <div class="wallet-item">
+                            <span class="w-label">إجمالي قيمة المحفظة:</span>
+                            <span class="w-value total" id="walletTotalValue">$10,000.00</span>
+                        </div>
+                    </div>
+                    <!-- Trading order inputs -->
+                    <div class="trading-inputs-grid">
+                        <div class="input-group-trading">
+                            <label>الكمية للتداول</label>
+                            <div class="quantity-control">
+                                <input type="number" id="tradeQuantity" min="0.1" step="0.1" value="1.0" />
+                                <span class="suffix">SLIMANI</span>
+                            </div>
+                        </div>
+                        <div class="trade-buttons-row">
+                            <button class="trade-btn buy" id="tradeBuyBtn"><i class="fas fa-shopping-cart"></i> شراء
+                                (BUY)</button>
+                            <button class="trade-btn sell" id="tradeSellBtn"><i class="fas fa-dollar-sign"></i> بيع
+                                (SELL)</button>
+                        </div>
+                    </div>
+                    <!-- Transaction History -->
+                    <div class="transaction-history">
+                        <h4><i class="fas fa-history"></i> سجل المعاملات الأخيرة</h4>
+                        <div class="tx-list" id="transactionList">
+                            <div class="tx-empty-state">لا توجد صفقات منفذة حتى الآن.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- ANIME WORLD SECTION -->
+        <section id="anime">
+            <h2 class="section-title"><i class="fas fa-dragon"></i> عالم الأنمي التفاعلي (Anime Matrix)</h2>
+            <p class="section-desc">أنا عاشق لشخصيات الكاريزما والتخطيط العميق في عالم الأنمي، تصفح بطاقاتهم التفاعلية:
+            </p>
+            <!-- Characters 3D Card Hover -->
+            <div class="anime-cards-grid">
+                <!-- Card 1 -->
+                <div class="anime-char-card" data-char="itachi">
+                    <div class="char-image">
+                        <img src="https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=400&q=80"
+                            alt="Itachi" />
+                    </div>
+                    <div class="char-info">
+                        <h3>إيتاشي أوتشيها (Itachi)</h3>
+                        <p class="char-description">رمز التضحية، العقل المدبر، والتخطيط في الخفاء. التضحية بالنفس لأجل
+                            حماية السلام العام.</p>
+                        <div class="quote-pill">"الناس يعيشون حياتهم مقيدين بما يعتقدون أنه حقيقي."</div>
+                    </div>
+                </div>
+                <!-- Card 2 -->
+                <div class="anime-char-card" data-char="madara">
+                    <div class="char-image">
+                        <img src="https://images.unsplash.com/photo-1560942485-b2a11cc13456?auto=format&fit=crop&w=400&q=80"
+                            alt="Madara" />
+                    </div>
+                    <div class="char-info">
+                        <h3>مدارا أوتشيها (Madara)</h3>
+                        <p class="char-description">القوة المطلقة، الكبرياء الطاغي، وصاحب فلسفة السلام الأبدي عبر تسخير
+                            قوة التسوكويومي اللانهائية.</p>
+                        <div class="quote-pill">"في هذا العالم الشاسع، أينما وجد الضوء، يوجد دائماً الظل."</div>
+                    </div>
+                </div>
+                <!-- Card 3 -->
+                <div class="anime-char-card" data-char="xebec">
+                    <div class="char-image">
+                        <img src="https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?auto=format&fit=crop&w=400&q=80"
+                            alt="Rocks" />
+                    </div>
+                    <div class="char-info">
+                        <h3>روكس دي زيبيك (Xebec)</h3>
+                        <p class="char-description">صاحب الطموح الأكبر في ون بيس الذي أراد حكم العالم بالكامل، مجتمعاً
+                            بأقوى طاقم قراصنة عرفه التاريخ.</p>
+                        <div class="quote-pill">"الطموح الحقيقي لا يتراجع أمام القوى الحاكمة، بل يدمرها."</div>
+                    </div>
+                </div>
+            </div>
+            <!-- Anime Quotes generator & Puzzle grid -->
+            <div class="anime-interactive-lab">
+                <!-- Quote Generator Widget -->
+                <div class="quote-gen-card">
+                    <h3><i class="fas fa-volume-up"></i> مولد اقتباسات الأنمي العشوائي</h3>
+                    <div class="anime-quote-box">
+                        <p class="anime-quote-text" id="animeQuoteText">"أينما وجد الضوء، سيوجد دائماً الظل في هذا
+                            العالم الشائك."</p>
+                        <span class="anime-quote-speaker" id="animeQuoteSpeaker">مدارا أوتشيها</span>
+                    </div>
+                    <button class="cyber-btn primary" id="generateQuoteBtn"><i class="fas fa-random"></i> توليد اقتباس
+                        عشوائي</button>
+                </div>
+                <!-- Anime Quiz Puzzle Game -->
+                <div class="anime-quiz-card">
+                    <h3><i class="fas fa-brain"></i> تحدي ألغاز الأنمي (Anime Quiz)</h3>
+                    <p style="font-size: 0.9rem; color: var(--light-dim); margin-bottom: 12px;">خمن صاحب الاقتباس التالي
+                        واختبر عمق معرفتك في عالم الأنمي:</p>
+
+                    <div class="quiz-question-box">
+                        <p class="quiz-question" id="quizQuestionText">"من لا يعرف الألم الحقيقي، لن يعرف أبداً السلام
+                            الحقيقي."</p>
+                    </div>
+                    <div class="quiz-options" id="quizOptionsContainer">
+                        <!-- Dynamically populated options -->
+                    </div>
+                    <div class="quiz-feedback hidden" id="quizFeedback">أحسنت! إجابة صحيحة متطابقة.</div>
+                </div>
+            </div>
+        </section>
+        <!-- CONTACT SECTION -->
+        <section id="contact">
+            <h2 class="section-title"><i class="fas fa-envelope"></i> تواصل معي (Terminal Direct Connect)</h2>
+            <p class="section-desc">أرسل رسالتك المشفرة مباشرة إلى خوادمي، وسأرد عليك في أسرع وقت ممكن:</p>
+            <div class="contact-grid">
+                <form class="contact-form" id="contactForm" onsubmit="event.preventDefault(); submitContactForm();">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="contactName"><i class="fas fa-user"></i> اسم المرسل (Alias)</label>
+                            <input type="text" id="contactName" required placeholder="أدخل اسمك أو معرفك..." />
+                        </div>
+                        <div class="form-group">
+                            <label for="contactEmail"><i class="fas fa-envelope-open-text"></i> البريد الإلكتروني
+                                (Secure Email)</label>
+                            <input type="email" id="contactEmail" required placeholder="name@email.com" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="contactSubject"><i class="fas fa-hashtag"></i> عنوان الرسالة (Header
+                            Subject)</label>
+                        <input type="text" id="contactSubject" required placeholder="موضوع الرسالة..." />
+                    </div>
+                    <div class="form-group">
+                        <label for="contactMessage"><i class="fas fa-comment-alt"></i> نص الرسالة (Decoded
+                            Payload)</label>
+                        <textarea id="contactMessage" required
+                            placeholder="اكتب تفاصيل مشروعك أو رسالتك التقنية هنا..."></textarea>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="contactSubmitBtn">
+                        <span>إرسال الرسالة السيبرانية</span>
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </section>
+        <!-- FOOTER -->
+        <footer>
+            <div class="social-links">
+                <a href="#" title="GitHub"><i class="fab fa-github"></i></a>
+                <a href="#" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                <a href="#" title="Twitter"><i class="fab fa-twitter"></i></a>
+                <a href="#" title="Discord"><i class="fab fa-discord"></i></a>
+                <a href="#" title="Telegram"><i class="fab fa-telegram-plane"></i></a>
+            </div>
+            <p>© 2026 إسلام سليماني. تم التطوير بشغف نيون سايبربانك ⚡ جميع الحقوق محفوظة لخادم الحماية.</p>
+        </footer>
+    </div>
+    <!-- AI CHAT BOT HELPER Grid (Floating Widget) -->
+    <div class="chatbot-wrapper" id="chatbotWrapper">
+        <div class="chatbot-toggle" id="chatbotToggle" title="المساعد السيبراني الذكي">
+            <i class="fas fa-robot"></i>
+            <span class="online-indicator"></span>
+        </div>
+
+        <div class="chatbot-box hidden" id="chatbotBox">
+            <div class="chatbot-header">
+                <div class="bot-info">
+                    <i class="fas fa-user-shield"></i>
+                    <div>
+                        <h4>Cyber-Bot</h4>
+                        <span>Slimani Assistant (v2.0)</span>
+                    </div>
+                </div>
+                <button class="close-bot" id="closeBotBtn"><i class="fas fa-times"></i></button>
+            </div>
+
+            <div class="chatbot-messages" id="chatbotMessages">
+                <div class="msg bot">
+                    <div class="msg-content">مرحباً بك! أنا المساعد الذكي لإسلام سليماني. كيف يمكنني مساعدتك اليوم في
+                        فحص مهاراته أو مشاريعه أو مناقشة الأنمي المفضل؟ ⚡</div>
+                </div>
+            </div>
+            <div class="chatbot-options">
+                <button class="bot-opt-btn" data-query="about">عن إسلام سليماني</button>
+                <button class="bot-opt-btn" data-query="skills">ما هي خبراته البرمجية؟</button>
+                <button class="bot-opt-btn" data-query="cyber">أخبرني عن أمنه السيبراني</button>
+                <button class="bot-opt-btn" data-query="trading">تداول عملة $SLIMANI</button>
+                <button class="bot-opt-btn" data-query="anime">الأنمي المفضل لديه</button>
+            </div>
+        </div>
+    </div>
+    <!-- Web Animation and particles -->
+    <script src="app.js"></script>
+</body>
+
+</html>
